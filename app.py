@@ -8,7 +8,16 @@ from recommender.engine import (
     recommend_movies_item_based
 )
 
-st.title("🎬 Movie Recommendation System")
+st.set_page_config(
+    page_title="Movie Recommendation System",
+    page_icon="🎬",
+    layout="wide"
+)
+
+st.markdown("""
+# 🎬 Movie Recommendation System
+### Discover movies tailored just for you
+""")
 
 # ---------------- CACHED FUNCTIONS ----------------
 
@@ -39,14 +48,25 @@ item_similarity_df = get_item_similarity(user_movie_matrix)
 
 user_ids = user_movie_matrix.index.tolist()
 
-selected_user = st.selectbox("Select User ID", user_ids)
+st.sidebar.header("🎯 Recommendation Settings")
 
-recommendation_type = st.radio(
+selected_user = st.sidebar.selectbox("Select User ID", user_ids)
+
+st.markdown("## 👤 User Profile Summary")
+
+user_ratings = user_movie_matrix.loc[selected_user]
+watched_count = user_ratings[user_ratings > 0].count()
+
+st.write(f"User {selected_user} has rated **{watched_count} movies**.")
+
+recommendation_type = st.sidebar.radio(
     "Choose Recommendation Type",
     ["User-Based", "Item-Based"]
 )
 
-if st.button("Get Recommendations"):
+generate = st.sidebar.button("Get Recommendations")
+
+if generate:
 
     if recommendation_type == "User-Based":
         recommendations = recommend_movies(
@@ -63,7 +83,26 @@ if st.button("Get Recommendations"):
             top_n=10
         )
 
-    st.subheader(f"Top 10 Recommendations for User {selected_user}")
+    st.markdown("## 🎬 Recommended For You")
 
-    for movie, score in recommendations.items():
-        st.write(f"⭐ {movie}")
+    movies = list(recommendations.items())
+
+    for i in range(0, len(movies), 3):
+        cols = st.columns(3)
+
+        for col, (movie, score) in zip(cols, movies[i:i+3]):
+            with col:
+                st.markdown(
+                    f"""
+                    <div style="
+                        background-color:#1e1e1e;
+                        padding:15px;
+                        border-radius:10px;
+                        margin-bottom:20px;
+                    ">
+                        <h4 style="color:#FFD700;">{movie}</h4>
+                        <p>⭐ Predicted Score: <b>{round(score,2)}</b></p>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )

@@ -12,7 +12,7 @@ def load_data():
 def create_user_movie_matrix(data):
     # Keep only movies with at least 30 ratings
     movie_counts = data['title'].value_counts()
-    popular_movies = movie_counts[movie_counts >= 30].index
+    popular_movies = movie_counts[movie_counts >= 100].index
 
     filtered_data = data[data['title'].isin(popular_movies)]
 
@@ -90,5 +90,5 @@ def recommend_movies_item_based(user_id, user_movie_matrix, item_similarity_df, 
                     scores[similar_movie] += similarity_score * rating
 
     recommendations = scores.sort_values(ascending=False).head(top_n)
-    print("Number of candidate movies:", len(scores))
+
     return recommendations
