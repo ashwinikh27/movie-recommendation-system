@@ -57,38 +57,46 @@ def recommend_movies(user_id, user_movie_matrix, similarity_df, top_n=10):
     watched_movies = user_movie_matrix.loc[user_id]
     watched_movies = watched_movies[watched_movies > 0].index
 
-    weighted_ratings = pd.Series(dtype=float)
+    scores = {}
+    similarity_sums = {}
 
     for similar_user, similarity_score in top_users.items():
         user_ratings = user_movie_matrix.loc[similar_user]
 
         for movie, rating in user_ratings.items():
             if movie not in watched_movies and rating > 0:
-                if movie not in weighted_ratings:
-                    weighted_ratings[movie] = similarity_score * rating
-                else:
-                    weighted_ratings[movie] += similarity_score * rating
 
-    recommendations = weighted_ratings.sort_values(ascending=False).head(top_n)
+                scores[movie] = scores.get(movie, 0) + similarity_score * rating
+                similarity_sums[movie] = similarity_sums.get(movie, 0) + similarity_score
 
-    return recommendations
+    predicted_ratings = {
+        movie: scores[movie] / similarity_sums[movie]
+        for movie in scores
+        if similarity_sums[movie] != 0
+    }
+
+    return pd.Series(predicted_ratings).sort_values(ascending=False).head(top_n)
 
 def recommend_movies_item_based(user_id, user_movie_matrix, item_similarity_df, top_n=10):
     user_ratings = user_movie_matrix.loc[user_id].dropna()
     user_ratings = user_ratings[user_ratings > 0]
 
-    scores = pd.Series(dtype=float)
+    scores = {}
+    similarity_sums = {}
 
     for movie, rating in user_ratings.items():
         similar_movies = item_similarity_df[movie]
 
         for similar_movie, similarity_score in similar_movies.items():
             if similar_movie not in user_ratings.index:
-                if similar_movie not in scores:
-                    scores[similar_movie] = similarity_score * rating
-                else:
-                    scores[similar_movie] += similarity_score * rating
 
-    recommendations = scores.sort_values(ascending=False).head(top_n)
+                scores[similar_movie] = scores.get(similar_movie, 0) + similarity_score * rating
+                similarity_sums[similar_movie] = similarity_sums.get(similar_movie, 0) + similarity_score
 
-    return recommendations
+    predicted_ratings = {
+        movie: scores[movie] / similarity_sums[movie]
+        for movie in scores
+        if similarity_sums[movie] != 0
+    }
+
+    return pd.Series(predicted_ratings).sort_values(ascending=False).head(top_n)

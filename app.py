@@ -101,7 +101,7 @@ if generate:
                         margin-bottom:20px;
                     ">
                         <h4 style="color:#FFD700;">{movie}</h4>
-                        <p>⭐ Predicted Score: <b>{round(score,2)}</b></p>
+                        <p>⭐ Predicted Rating: <b>{round(score,2)} / 5</b></p>
                     </div>
                     """,
                     unsafe_allow_html=True
