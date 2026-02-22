@@ -1,7 +1,6 @@
 # Movie Recommendation System
 
-- This is a simple movie recommendation system built using Python and Streamlit.  
-- It suggests movies to users based on rating patterns from the MovieLens dataset.
+A collaborative filtering based movie recommendation system built using **Python** and **Streamlit**, powered by the **MovieLens dataset**. The system provides personalized movie recommendations based on user rating behavior.
 
 ---
 
@@ -53,3 +52,4 @@ This means the predicted ratings are on average about 1 rating point away from t
 ```bash
 pip install -r requirements.txt
 streamlit run app.py
+
